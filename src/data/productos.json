@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": 1,
+    "nombre": "cafetera",
+    "precio": 50000,
+    "stock": 1,
+    "categoria": "hogar"
+  },
+  {
+    "id": 2,
+    "nombre": "pc gamer",
+    "precio": 5000000,
+    "stock": 20,
+    "categoria": "tecnologia"
+  }
+]
