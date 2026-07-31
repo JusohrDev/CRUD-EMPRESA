@@ -6,7 +6,7 @@
     <style>
     body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
     input { display: block; margin: 8px 0; padding: 6px; width: 100%; }
-    button { padding: 8px 16px; margin-top: 8px; }
+    button { padding: 8px 16px; margin-top: 8px; margin-right: 6px; }
     .producto { border: 1px solid #ccc; padding: 10px; margin: 8px 0; border-radius: 6px; }
     </style>
 </head>
@@ -17,12 +17,13 @@
     <input id="precio" type="number" placeholder="Precio">
     <input id="stock" type="number" placeholder="Stock">
     <input id="categoria" placeholder="Categoría">
-    <button onclick="crear()">Crear producto</button>
+    <button id="btnAccion" onclick="crear()">Crear producto</button>
 
     <div id="lista"></div>
 
     <script>
     const API = "http://localhost:3000/api";
+    let idEditando = null;
 
     async function cargarProductos() {
         const res = await fetch(API);
@@ -31,6 +32,7 @@
         lista.innerHTML = productos.map(p => `
         <div class="producto">
             <strong>${p.nombre}</strong> - $${p.precio} - Stock: ${p.stock} - ${p.categoria}
+            <button onclick="cargarParaEditar(${p.id}, '${p.nombre}', ${p.precio}, ${p.stock}, '${p.categoria}')">Editar</button>
             <button onclick="eliminar(${p.id})">Eliminar</button>
         </div>
         `).join("");
@@ -42,12 +44,42 @@
         const stock = Number(document.getElementById("stock").value);
         const categoria = document.getElementById("categoria").value;
 
-        await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, precio, stock, categoria })
+        if (idEditando) {
+        // Modo actualización
+        await fetch(`${API}/${idEditando}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre, precio, stock, categoria })
         });
+        idEditando = null;
+        document.getElementById("btnAccion").textContent = "Crear producto";
+        } else {
+        // Modo creación
+        await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre, precio, stock, categoria })
+        });
+        }
+
+        limpiarFormulario();
         cargarProductos();
+    }
+
+    function cargarParaEditar(id, nombre, precio, stock, categoria) {
+        document.getElementById("nombre").value = nombre;
+        document.getElementById("precio").value = precio;
+        document.getElementById("stock").value = stock;
+        document.getElementById("categoria").value = categoria;
+        idEditando = id;
+        document.getElementById("btnAccion").textContent = "Actualizar producto";
+    }
+
+    function limpiarFormulario() {
+        document.getElementById("nombre").value = "";
+        document.getElementById("precio").value = "";
+        document.getElementById("stock").value = "";
+        document.getElementById("categoria").value = "";
     }
 
     async function eliminar(id) {
