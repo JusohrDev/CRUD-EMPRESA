@@ -4,7 +4,7 @@ import * as productoService from "../services/productoService";
 function validarProducto(data: any): string | null {
     if (!data.nombre || typeof data.nombre !== "string") return "El nombre es obligatorio";
     if (typeof data.precio !== "number" || data.precio < 0) return "El precio no puede ser negativo";
-    if (typeof data.stock !== "number" || data.stock < 0) return "El stock no puede ser negativo";
+    if (typeof data.stock !== "number" || data.stock < 0 || !Number.isInteger(data.stock)) return "El stock no puede ser negativo";
     if (!data.categoria || typeof data.categoria !== "string") return "La categoría es obligatoria";
     return null; 
 }
